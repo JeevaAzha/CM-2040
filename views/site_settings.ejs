@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Site Settings</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="theme-<%= theme || 'dark' %>">
+<div class="container">
+  <h1>Site Settings</h1>
+
+  <% if (error) { %>
+    <p style="color:red;"><%= error %></p>
+  <% } %>
+
+  <form action="/dashboard/organiser/settings" method="POST">
+    <label for="name">Site Name:</label>
+    <input type="text" id="name" name="name" value="<%= settings.name %>" required>
+
+    <label for="description">Description:</label>
+    <textarea id="description" name="description" required><%= settings.description %></textarea>
+
+    <label for="theme">Theme:</label>
+    <select id="theme" name="theme" required>
+      <option value="dark" <%= settings.theme === 'dark' ? 'selected' : '' %>>Dark</option>
+      <option value="light" <%= settings.theme === 'light' ? 'selected' : '' %>>Light</option>
+    </select>
+
+    <button type="submit" class="button">Update Settings</button>
+  </form>
+
+  <br>
+  <a href="/dashboard/organiser" class="button">Back to Dashboard</a>
+</div>
+</body>
+</html>

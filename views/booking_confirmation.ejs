@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Booking Confirmation</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .qr-code {
+      margin-top: 20px;
+      width: 200px;
+      height: 200px;
+    }
+
+    ul {
+      list-style: disc;
+      padding-left: 20px;
+    }
+  </style>
+</head>
+<body class="theme-<%= theme || 'dark' %>">
+  <div class="container">
+    <h1>🎉 Booking Confirmed!</h1>
+    <p>Thank you for booking <strong><%= lesson.title %></strong>.</p>
+
+    <p><strong>Date:</strong> <%= lesson.date %> | <strong>Time:</strong> <%= lesson.time %></p>
+    <p><strong>Venue:</strong> <%= lesson.venue %></p>
+    <p><strong>Email:</strong> <%= email %></p>
+    <p><strong>Payment Method:</strong> <%= paymentMethod %></p>
+    <p><strong>Tickets Booked:</strong> <%= totalQty %></p>
+
+    <p><strong>Names:</strong></p>
+    <ul>
+      <% ticketNames.split(',').forEach(name => { %>
+        <li><%= name.trim() %></li>
+      <% }) %>
+    </ul>
+
+    <h3>📲 Your QR Code:</h3>
+    <img src="<%= qrCode %>" alt="QR Code" class="qr-code">
+
+    <br><br>
+    <a href="/dashboard/attendee" class="button">Back to Dashboard</a>
+  </div>
+</body>
+</html>

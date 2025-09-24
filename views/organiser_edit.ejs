@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Edit Lesson</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="theme-<%= theme || 'dark' %>">
+  <div class="container">
+    <h1>Edit Event</h1>
+    
+
+    <form action="/dashboard/organiser/edit/<%= event.id %>" method="POST" class="form">
+      <label for="title">Title:</label>
+      <input type="text" id="title" name="title" value="<%= event.title %>" required>
+
+      <label for="date">Date:</label>
+      <input type="date" id="date" name="date" value="<%= event.date %>" required>
+
+      <label for="time">Time:</label>
+      <input type="text" id="time" name="time" value="<%= event.time %>" required>
+
+      <label for="venue">Venue:</label>
+      <input type="text" id="venue" name="venue" value="<%= event.venue %>" required>
+
+      <h3>Ticket Types</h3>
+
+      <label>Standard Tickets:</label>
+      <input type="number" name="ticket_quantity_standard" value="<%= event.ticket_quantity_standard %>" required>
+      <label>Price ($):</label>
+      <input type="number" name="ticket_price_standard" step="0.01" value="<%= event.ticket_price_standard %>" required>
+
+      <label>Student Tickets:</label>
+      <input type="number" name="ticket_quantity_student" value="<%= event.ticket_quantity_student %>" required>
+      <label>Price ($):</label>
+      <input type="number" name="ticket_price_student" step="0.01" value="<%= event.ticket_price_student %>" required>
+
+      <label>Senior Tickets:</label>
+      <input type="number" name="ticket_quantity_senior" value="<%= event.ticket_quantity_senior %>" required>
+      <label>Price ($):</label>
+      <input type="number" name="ticket_price_senior" step="0.01" value="<%= event.ticket_price_senior %>" required>
+
+      <button type="submit" class="button">Update Lesson</button>
+    </form>
+
+    <br>
+    <a href="/dashboard/organiser" class="button">Back to Dashboard</a>
+  </div>
+</body>
+</html>

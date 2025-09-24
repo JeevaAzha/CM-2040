@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Book Lesson</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .form-section {
+      margin-bottom: 20px;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body class="theme-<%= theme || 'dark' %>">
+<div class="container">
+  <h1>Book This Lesson</h1>
+  <p><strong>Title:</strong> <%= lesson.title %></p>
+  <p><strong>Date:</strong> <%= lesson.date %></p>
+  <p><strong>Time:</strong> <%= lesson.time %></p>
+  <p><strong>Venue:</strong> <%= lesson.venue %></p>
+
+  <h3>Available Tickets</h3>
+  <ul>
+    <li>Standard ($<%= lesson.ticket_price_standard %>): <%= lesson.ticket_quantity_standard %> left</li>
+    <li>Student ($<%= lesson.ticket_price_student %>): <%= lesson.ticket_quantity_student %> left</li>
+    <li>Senior ($<%= lesson.ticket_price_senior %>): <%= lesson.ticket_quantity_senior %> left</li>
+  </ul>
+
+  <% if (
+    lesson.ticket_quantity_standard > 0 ||
+    lesson.ticket_quantity_student > 0 ||
+    lesson.ticket_quantity_senior > 0
+  ) { %>
+    <form method="POST" action="/dashboard/attendee/book/<%= lesson.id %>">
+      <div class="form-section">
+        <label for="email">Your Email:</label>
+        <input type="email" name="email" required>
+      </div>
+
+      <div class="form-section">
+        <label for="qtyStandard">Standard Tickets:</label>
+        <input type="number" name="qtyStandard" min="0" max="<%= lesson.ticket_quantity_standard %>" value="0" required>
+
+        <label for="qtyStudent">Student Tickets:</label>
+        <input type="number" name="qtyStudent" min="0" max="<%= lesson.ticket_quantity_student %>" value="0" required>
+
+        <label for="qtySenior">Senior Tickets:</label>
+        <input type="number" name="qtySenior" min="0" max="<%= lesson.ticket_quantity_senior %>" value="0" required>
+      </div>
+
+      <div class="form-section">
+        <label>Enter Full Names for Each Ticket (comma separated):</label>
+        <input type="text" name="ticketNames" placeholder="e.g. Alice Tan, Bob Lee" required>
+      </div>
+
+      <div class="form-section">
+        <label>Payment Method:</label>
+        <select name="paymentMethod" required>
+          <option value="credit">Credit Card</option>
+          <option value="paynow">PayNow</option>
+        </select>
+      </div>
+
+      <button type="submit" class="button">Confirm Booking</button>
+    </form>
+  <% } else { %>
+    <p>No tickets available.</p>
+  <% } %>
+
+  <br>
+  <a href="/dashboard/attendee" class="button">Back to Dashboard</a>
+</div>
+</body>
+</html>

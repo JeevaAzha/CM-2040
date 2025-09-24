@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title><%= settings.name %> - Organiser Dashboard</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .brand-header img {
+      height: 40px;
+    }
+    .brand-header h2 {
+      margin: 0;
+    }
+  </style>
+</head>
+<body class="theme-<%= theme || 'dark' %>">
+<div class="container">
+
+  <div class="brand-header">
+    <img src="/images/eventsphere-logo.png" alt="EventSphere Logo">
+    <h2>EventSphere</h2>
+  </div>
+
+  <h1><%= settings.name %></h1>
+  <p style="margin-bottom: 20px;"><%= settings.description %></p>
+
+  <h2>Welcome, <%= user.name %></h2>
+  <div style="margin-bottom: 20px;">
+    <a href="/logout" class="button">Logout</a>
+    <a href="/dashboard/organiser/new" class="button">Create New Event</a>
+    <a href="/dashboard/organiser/bookings" class="button">View Bookings</a>
+    <a href="/dashboard/organiser/settings" class="button">Site Settings</a>
+  </div>
+
+  <form method="GET" action="/dashboard/organiser" style="margin-bottom: 20px;">
+    <label>Filter:</label>
+    <select name="filter" onchange="this.form.submit()">
+      <option value="" <%= !filter ? 'selected' : '' %>>All</option>
+      <option value="published" <%= filter === 'published' ? 'selected' : '' %>>Published</option>
+      <option value="drafts" <%= filter === 'drafts' ? 'selected' : '' %>>Drafts</option>
+    </select>
+  </form>
+
+  <h2>All Events</h2>
+  <% if (lessons.length === 0) { %>
+    <p>No events match this filter.</p>
+  <% } else { %>
+    <div class="event-list">
+      <% lessons.forEach(event => { %>
+        <div class="event-card"
+             data-id="<%= event.id %>"
+             data-title="<%= event.title %>"
+             data-date="<%= event.date %>"
+             data-time="<%= event.time %>"
+             data-venue="<%= event.venue %>"
+             data-slots="<%= event.ticket_quantity || 0 %>"
+             data-published="<%= event.published %>">
+          <h3><%= event.title %></h3>
+          <p><strong>Date:</strong> <%= event.date %></p>
+          <p><strong>Time:</strong> <%= event.time %></p>
+          <p><strong>Venue:</strong> <%= event.venue %></p>
+          <p><strong>Standard:</strong> <%= event.ticket_quantity_standard %> @ $<%= event.ticket_price_standard %></p>
+          <p><strong>Student:</strong> <%= event.ticket_quantity_student %> @ $<%= event.ticket_price_student %></p>
+          <p><strong>Senior:</strong> <%= event.ticket_quantity_senior %> @ $<%= event.ticket_price_senior %></p>
+          <p><strong>Status:</strong> 
+            <%= event.published ? "Published" : "Draft" %>
+            <% if (event.published && event.published_at) { %>
+              <br><small>📅 Published At: <%= new Date(event.published_at).toLocaleString() %></small>
+            <% } %>
+          </p>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+</div>
+
+<!-- Modal -->
+<div id="eventModal" class="modal hidden">
+  <div class="modal-content">
+    <span id="closeModal" class="close-button">&times;</span>
+    <h3 id="modalTitle"></h3>
+    <p><strong>Date:</strong> <span id="modalDate"></span></p>
+    <p><strong>Time:</strong> <span id="modalTime"></span></p>
+    <p><strong>Venue:</strong> <span id="modalVenue"></span></p>
+    <p><strong>Tickets Available:</strong> <span id="modalSlots"></span></p>
+    <p><strong>Status:</strong> <span id="modalStatus"></span></p>
+
+    <div class="event-actions">
+      <a id="editLink" href="#" class="button edit">Edit</a>
+      <form id="deleteForm" action="#" method="POST" style="display:inline;">
+        <button type="submit" class="button delete">Delete</button>
+      </form>
+      <form id="publishForm" action="#" method="POST" style="display:inline; display:none;">
+        <button type="submit" class="button">Publish</button>
+      </form>
+      <a id="viewLink" href="#" class="button" target="_blank" style="display: none;">View</a>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const modal = document.getElementById("eventModal");
+  const closeModal = document.getElementById("closeModal");
+  const modalTitle = document.getElementById("modalTitle");
+  const modalDate = document.getElementById("modalDate");
+  const modalTime = document.getElementById("modalTime");
+  const modalVenue = document.getElementById("modalVenue");
+  const modalSlots = document.getElementById("modalSlots");
+  const modalStatus = document.getElementById("modalStatus");
+  const editLink = document.getElementById("editLink");
+  const deleteForm = document.getElementById("deleteForm");
+  const publishForm = document.getElementById("publishForm");
+  const viewLink = document.getElementById("viewLink");
+
+  document.querySelectorAll(".event-card").forEach(card => {
+    card.addEventListener("click", () => {
+      const id = card.dataset.id;
+      const published = card.dataset.published === "1";
+
+      modalTitle.textContent = card.dataset.title;
+      modalDate.textContent = card.dataset.date;
+      modalTime.textContent = card.dataset.time;
+      modalVenue.textContent = card.dataset.venue;
+      modalSlots.textContent = card.dataset.slots;
+      modalStatus.textContent = published ? "Published" : "Draft";
+
+      editLink.href = "/dashboard/organiser/edit/" + id;
+      deleteForm.action = "/dashboard/organiser/delete/" + id;
+
+      if (!published) {
+        publishForm.style.display = "inline";
+        publishForm.action = "/dashboard/organiser/publish/" + id;
+        viewLink.style.display = "none";
+      } else {
+        publishForm.style.display = "none";
+        viewLink.href = "/dashboard/attendee/book/" + id;
+        viewLink.style.display = "inline";
+      }
+
+      modal.classList.remove("hidden");
+    });
+  });
+
+  closeModal.addEventListener("click", () => {
+    modal.classList.add("hidden");
+  });
+
+  window.addEventListener("click", e => {
+    if (e.target === modal) {
+      modal.classList.add("hidden");
+    }
+  });
+});
+</script>
+</body>
+</html>

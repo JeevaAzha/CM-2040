@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title><%= settings.name %> - Home</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+  <style>
+    .header {
+      display: flex;
+      align-items: center;
+      padding: 16px 32px;
+      background-color: #1f2937;
+      color: #fff;
+    }
+    .header-logo {
+      display: flex;
+      align-items: center;
+    }
+    .header-logo img {
+      height: 36px;
+      margin-right: 10px;
+    }
+    .header-logo span {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #f9fafb;
+    }
+    .main-content {
+      text-align: center;
+      padding-top: 60px;
+    }
+    .info-card i {
+      color: #4f46e5;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body class="theme-<%= theme || 'dark' %>">
+
+  <!-- Dashboard header -->
+  <div class="header">
+    <div class="header-logo">
+      <img src="/images/eventsphere-logo.png" alt="EventSphere Logo">
+
+      <span>EventSphere</span>
+    </div>
+  </div>
+
+  <div class="container main-content">
+    <h1 style="font-size: 2.5rem;"><%= settings.name %></h1>
+    <p style="font-size: 1.2rem; margin-bottom: 40px;"><%= settings.description %></p>
+
+    <div style="margin-bottom: 40px;">
+      <a href="/dashboard/organiser" class="button" style="margin-right: 10px;">Organiser Portal</a>
+      <a href="/dashboard/attendee" class="button">Attendee Portal</a>
+    </div>
+
+    <div class="card-grid">
+      <div class="info-card">
+        <i class="fas fa-calendar-plus fa-3x"></i>
+        <h3>Create Events</h3>
+        <p>Plan and publish your events with ease.</p>
+      </div>
+      <div class="info-card">
+        <i class="fas fa-ticket-alt fa-3x"></i>
+        <h3>RSVP & Booking</h3>
+        <p>Secure your spot at upcoming sessions.</p>
+      </div>
+      <div class="info-card">
+        <i class="fas fa-users fa-3x"></i>
+        <h3>Manage Attendees</h3>
+        <p>Track who's coming and manage bookings.</p>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

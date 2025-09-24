@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Bookings Analytics</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .section {
+      margin-bottom: 20px;
+    }
+
+    .accordion {
+      background-color: #1f2937;
+      color: #f3f4f6;
+      cursor: pointer;
+      padding: 12px 16px;
+      width: 100%;
+      text-align: left;
+      border: none;
+      outline: none;
+      transition: background-color 0.2s ease;
+      border-radius: 6px;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .accordion:hover {
+      background-color: #374151;
+    }
+
+    .panel {
+      padding: 0 16px 16px 16px;
+      background-color: #111827;
+      border: 1px solid #374151;
+      border-radius: 6px;
+      display: none;
+      overflow: hidden;
+    }
+
+    .card {
+      margin-bottom: 16px;
+    }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+    }
+
+    .table th,
+    .table td {
+      padding: 8px;
+      border: 1px solid #374151;
+      text-align: left;
+      color: #f3f4f6;
+    }
+
+    .table th {
+      background-color: #1f2937;
+      color: #f9fafb;
+    }
+
+    /* === Light mode overrides === */
+    body.theme-light .accordion {
+      background-color: #f3f4f6;
+      color: #1f2937;
+    }
+
+    body.theme-light .accordion:hover {
+      background-color: #e5e7eb;
+    }
+
+    body.theme-light .panel {
+      background-color: #ffffff;
+      border-color: #d1d5db;
+    }
+
+    body.theme-light .table th,
+    body.theme-light .table td {
+      color: #1f2937;
+      background-color: #ffffff;
+      border-color: #d1d5db;
+    }
+
+    body.theme-light .table th {
+      background-color: #f3f4f6;
+      color: #111827;
+    }
+  </style>
+</head>
+<body class="theme-<%= theme || 'dark' %>">
+  <div class="container">
+    <h1>Bookings Analytics</h1>
+    <a href="/dashboard/organiser" class="button">Back to Dashboard</a>
+
+    <!-- Bookings by Event -->
+    <div class="section">
+      <button class="accordion">📊 Bookings by Event</button>
+      <div class="panel">
+        <% 
+          const eventGroups = {};
+          bookings.forEach(b => {
+            const key = `${b.title} | ${b.date} ${b.time}`;
+            if (!eventGroups[key]) eventGroups[key] = [];
+            eventGroups[key].push(b);
+          });
+        %>
+        <% Object.keys(eventGroups).forEach(title => { %>
+          <div class="card">
+            <h3><%= title %></h3>
+            <p>Total Bookings: <%= eventGroups[title].length %></p>
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Attendee</th>
+                  <th>Booking ID</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% eventGroups[title].forEach(b => { %>
+                  <tr>
+                    <td><%= b.name %></td>
+                    <td><%= b.id %></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+
+    <!-- Bookings by Attendee -->
+    <div class="section">
+      <button class="accordion">👥 Bookings by Attendee</button>
+      <div class="panel">
+        <% 
+          const userCounts = {};
+          bookings.forEach(b => {
+            if (!userCounts[b.name]) userCounts[b.name] = 0;
+            userCounts[b.name]++;
+          });
+        %>
+        <div class="card">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Attendee</th>
+                <th>Number of Bookings</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% Object.entries(userCounts).forEach(([user, count]) => { %>
+                <tr>
+                  <td><%= user %></td>
+                  <td><%= count %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ticket Type Breakdown -->
+    <div class="section">
+      <button class="accordion">🎟️ Ticket Type Breakdown</button>
+      <div class="panel">
+        <% breakdown.forEach(row => { %>
+          <div class="card">
+            <h3><%= row.title %></h3>
+            <table class="table">
+              <tr>
+                <th>Type</th>
+                <th>Count</th>
+              </tr>
+              <tr>
+                <td>Standard</td>
+                <td><%= row.standard_count %></td>
+              </tr>
+              <tr>
+                <td>Student</td>
+                <td><%= row.student_count %></td>
+              </tr>
+              <tr>
+                <td>Senior</td>
+                <td><%= row.senior_count %></td>
+              </tr>
+              <tr>
+                <td><strong>Total</strong></td>
+                <td><strong><%= row.total_bookings %></strong></td>
+              </tr>
+            </table>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.querySelectorAll(".accordion").forEach(btn => {
+      btn.addEventListener("click", () => {
+        btn.classList.toggle("active");
+        const panel = btn.nextElementSibling;
+        panel.style.display = panel.style.display === "block" ? "none" : "block";
+      });
+    });
+  </script>
+</body>
+</html>

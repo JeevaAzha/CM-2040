@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>My Bookings</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .accordion {
+      background-color: #1f2937;
+      color: #f3f4f6;
+      cursor: pointer;
+      padding: 12px 16px;
+      width: 100%;
+      text-align: left;
+      border: none;
+      outline: none;
+      transition: background-color 0.2s ease;
+      border-radius: 6px;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .accordion:hover {
+      background-color: #374151;
+    }
+
+    .panel {
+      padding: 0 16px 16px 16px;
+      background-color: #111827;
+      border: 1px solid #374151;
+      border-radius: 6px;
+      display: none;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+    }
+
+    .table th, .table td {
+      padding: 8px;
+      border: 1px solid #374151;
+      text-align: left;
+      color: #f3f4f6;
+    }
+
+    .table th {
+      background-color: #1f2937;
+      color: #f9fafb;
+    }
+
+    /* === Light mode overrides === */
+    body.theme-light .accordion {
+      background-color: #f3f4f6;
+      color: #1f2937;
+    }
+
+    body.theme-light .accordion:hover {
+      background-color: #e5e7eb;
+    }
+
+    body.theme-light .panel {
+      background-color: #ffffff;
+      border-color: #d1d5db;
+    }
+
+    body.theme-light .table th,
+    body.theme-light .table td {
+      color: #1f2937;
+      border-color: #d1d5db;
+      background-color: #ffffff;
+    }
+
+    body.theme-light .table th {
+      background-color: #f3f4f6;
+      color: #111827;
+    }
+  </style>
+</head>
+<body class="theme-<%= theme || 'dark' %>">
+  <div class="container">
+    <h1>My Bookings</h1>
+    <a href="/dashboard/attendee" class="button">Back to Dashboard</a>
+
+    <% if (bookings.length === 0) { %>
+      <p>You haven't booked any events yet.</p>
+    <% } else { %>
+      <% 
+        const group = {};
+        bookings.forEach(b => {
+          const key = `${b.title} | ${b.date} ${b.time}`;
+          if (!group[key]) group[key] = [];
+          group[key].push(b);
+        });
+      %>
+
+      <% Object.keys(group).forEach(title => { %>
+        <button class="accordion">📅 <%= title %> (Total: <%= group[title].length %>)</button>
+        <div class="panel">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Ticket ID</th>
+                <th>Type</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% group[title].forEach(b => { %>
+                <tr>
+                  <td><%= b.id %></td>
+                  <td><%= b.ticket_type.charAt(0).toUpperCase() + b.ticket_type.slice(1) %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% }) %>
+    <% } %>
+  </div>
+
+  <script>
+    document.querySelectorAll(".accordion").forEach(btn => {
+      btn.addEventListener("click", () => {
+        btn.classList.toggle("active");
+        const panel = btn.nextElementSibling;
+        panel.style.display = panel.style.display === "block" ? "none" : "block";
+      });
+    });
+  </script>
+</body>
+</html>

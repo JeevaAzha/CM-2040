@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title><%= settings.name %> - Attendee Dashboard</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .ticket-type { margin-bottom: 4px; }
+    .ticket-standard { color: #2c3e50; }
+    .ticket-student { color: #2980b9; }
+    .ticket-senior { color: #7f8c8d; }
+
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .brand-header img {
+      height: 40px;
+    }
+
+    .brand-header h2 {
+      margin: 0;
+    }
+  </style>
+</head>
+<body class="theme-<%= theme || 'dark' %>">
+<div class="container">
+
+  <!-- EventSphere Branding -->
+  <div class="brand-header">
+    <img src="/images/eventsphere-logo.png" alt="EventSphere Logo">
+    <h2>EventSphere</h2>
+  </div>
+
+  <!-- Site name/description -->
+  <h1><%= settings.name %></h1>
+  <p style="margin-bottom: 20px;"><%= settings.description %></p>
+
+  <h2>Hello, <%= user.name %></h2>
+  <div style="margin-bottom: 20px;">
+    <a href="/logout" class="button">Logout</a>
+    <a href="/dashboard/attendee/history" class="button">My Bookings</a>
+  </div>
+
+  <h2>Available Events</h2>
+  <% if (lessons.length === 0) { %>
+    <p>No events available at the moment.</p>
+  <% } else { %>
+    <div class="event-list">
+      <% lessons.forEach(event => { %>
+        <div class="event-card <%= (event.ticket_quantity_standard + event.ticket_quantity_student + event.ticket_quantity_senior) <= 0 ? 'sold-out' : '' %>"
+             data-id="<%= event.id %>"
+             data-title="<%= event.title %>"
+             data-date="<%= event.date %>"
+             data-time="<%= event.time %>"
+             data-venue="<%= event.venue %>"
+             data-price-standard="<%= event.ticket_price_standard %>"
+             data-price-student="<%= event.ticket_price_student %>"
+             data-price-senior="<%= event.ticket_price_senior %>">
+          <h3><%= event.title %></h3>
+          <p><strong>Date:</strong> <%= event.date %></p>
+          <p><strong>Time:</strong> <%= event.time %></p>
+          <p><strong>Venue:</strong> <%= event.venue %></p>
+          <p class="ticket-type ticket-standard">🎟️ <strong>Standard:</strong> $<%= event.ticket_price_standard %> (<%= event.ticket_quantity_standard %> left)</p>
+          <p class="ticket-type ticket-student">🧑‍🎓 <strong>Student:</strong> $<%= event.ticket_price_student %> (<%= event.ticket_quantity_student %> left)</p>
+          <p class="ticket-type ticket-senior">👴 <strong>Senior:</strong> $<%= event.ticket_price_senior %> (<%= event.ticket_quantity_senior %> left)</p>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+</div>
+
+<!-- Modal -->
+<div id="bookingModal" class="modal hidden">
+  <div class="modal-content">
+    <span id="closeModal" class="close-button">&times;</span>
+    <h3 id="modalTitle"></h3>
+    <p><strong>Date:</strong> <span id="modalDate"></span></p>
+    <p><strong>Time:</strong> <span id="modalTime"></span></p>
+    <p><strong>Venue:</strong> <span id="modalVenue"></span></p>
+
+    <div class="ticket-summary">
+      <p>🎟️ Standard: $<span id="priceStandard"></span></p>
+      <p>🧑‍🎓 Student: $<span id="priceStudent"></span></p>
+      <p>👴 Senior: $<span id="priceSenior"></span></p>
+    </div>
+
+    <a id="goToBookingPage" href="#" class="button">Book Now</a>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const modal = document.getElementById("bookingModal");
+  const closeModal = document.getElementById("closeModal");
+  const modalTitle = document.getElementById("modalTitle");
+  const modalDate = document.getElementById("modalDate");
+  const modalTime = document.getElementById("modalTime");
+  const modalVenue = document.getElementById("modalVenue");
+
+  const priceStandard = document.getElementById("priceStandard");
+  const priceStudent = document.getElementById("priceStudent");
+  const priceSenior = document.getElementById("priceSenior");
+
+  const goToBookingPage = document.getElementById("goToBookingPage");
+
+  document.querySelectorAll(".event-card:not(.sold-out)").forEach(card => {
+    card.addEventListener("click", () => {
+      const id = card.dataset.id;
+
+      modalTitle.textContent = card.dataset.title;
+      modalDate.textContent = card.dataset.date;
+      modalTime.textContent = card.dataset.time;
+      modalVenue.textContent = card.dataset.venue;
+
+      priceStandard.textContent = card.dataset.priceStandard;
+      priceStudent.textContent = card.dataset.priceStudent;
+      priceSenior.textContent = card.dataset.priceSenior;
+
+      goToBookingPage.href = "/dashboard/attendee/book/" + id;
+
+      modal.classList.remove("hidden");
+    });
+  });
+
+  closeModal.addEventListener("click", () => {
+    modal.classList.add("hidden");
+  });
+
+  window.addEventListener("click", e => {
+    if (e.target === modal) {
+      modal.classList.add("hidden");
+    }
+  });
+});
+</script>
+</body>
+</html> 

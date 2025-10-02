@@ -70,4 +70,4 @@ Use the following demo accounts to access the system:
 
 ## Author
 
-Developed by [Your Name Here] for the CM2040 DNW Midterm Coursework (Apr 2025 session).
+Developed by Azhagu Jeevanantham for the CM2040 DNW Midterm Coursework (Apr 2025 session).
